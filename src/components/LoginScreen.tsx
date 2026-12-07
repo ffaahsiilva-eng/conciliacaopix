@@ -32,16 +32,16 @@ const AguaCristalLogo: React.FC = () => (
     {/* Assinatura */}
     <text
       x="300"
-      y="252"
+      y="250"
       textAnchor="middle"
       fill="#0a2a5e"
-      textLength="552"
+      textLength="512"
       lengthAdjust="spacingAndGlyphs"
-      style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontSize: 62, fontWeight: 700 }}
+      style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontSize: 58, fontWeight: 700 }}
     >
       ÁGUA CRISTAL SUL
     </text>
-    <rect x="24" y="262" width="552" height="5" fill="#0a2a5e" />
+    <rect x="44" y="260" width="512" height="5" fill="#0a2a5e" />
   </svg>
 );
 

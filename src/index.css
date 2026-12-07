@@ -92,6 +92,8 @@ html,
 body {
   margin: 0;
   padding: 0;
+  height: 100%;
+  overflow: hidden;
   background: var(--page-bg);
 }
 
@@ -104,8 +106,10 @@ body {
 .fluent-layout {
   background: var(--page-bg);
   color: var(--text-main);
-  height: 100vh;
-  height: 100dvh;
+  /* Prende o shell na janela: sem rolagem do documento, sem faixa sobrando
+     abaixo do rodapé quando o navegador muda a altura visível. */
+  position: fixed;
+  inset: 0;
   display: flex;
   overflow: hidden;
 }
@@ -997,6 +1001,8 @@ body {
     overflow: visible;
   }
   .fluent-layout {
+    position: static;
+    inset: auto;
     height: auto;
     min-height: 100dvh;
     overflow: visible;

@@ -815,7 +815,9 @@
   .login-app { margin-top: 6px; }
   .login-mark { width: 28px; height: 28px; }
   .login-app-name { font-size: 19px; }
-  .login-tagline { display: none; }
+  .login-tagline { margin-top: 6px; gap: 7px; }
+  .login-tagline p { font-size: 10.5px; }
+  .login-tagline-line { width: 26px; height: 1.2px; }
   .login-form { margin-top: 11px; gap: 7px; }
   .login-field, .login-input { height: 40px; }
   .login-input { font-size: 12.5px; }
