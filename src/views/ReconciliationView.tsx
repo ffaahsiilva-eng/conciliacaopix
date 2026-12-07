@@ -38,7 +38,15 @@ import {
   ArrowDown,
   ArrowDownWideNarrow,
   Pencil,
-  Menu
+  Menu,
+  Coins,
+  Hourglass,
+  RefreshCcw,
+  PlusCircle,
+  Upload,
+  MoreVertical,
+  Info,
+  ChevronDown
 } from 'lucide-react';
 import { LinkReturnModal } from '../components/LinkReturnModal';
 import { TransactionDetailsModal } from '../components/TransactionDetailsModal';
@@ -60,7 +68,7 @@ export const ReconciliationView: React.FC<ReconciliationViewProps> = ({
   onOpenReopenModal
 }) => {
   const { currentUser, canReopen, canReconcile, isAdmin } = useAuth();
-  const { currentCompany } = useCompany();
+  const { currentCompany, setCurrentCompany, canSwitchCompany } = useCompany();
   const isMatriz = currentCompany.id === 'matriz' || currentCompany.code === 'MATRIZ';
   const {
     isSessionActive,
@@ -506,13 +514,45 @@ export const ReconciliationView: React.FC<ReconciliationViewProps> = ({
         )
       )}
 
-      {/* Top Metric Cards */}
+      {/* Ações rápidas */}
+      <div className="dash-actions">
+        <button
+          type="button"
+          className="dash-action is-company"
+          onClick={() => canSwitchCompany && setCurrentCompany(isMatriz ? 'filial' : 'matriz')}
+          title={canSwitchCompany ? 'Alternar entre Matriz e Filial' : 'Unidade ativa'}
+        >
+          <Building2 style={{ width: 18, height: 18, color: '#1a56e8' }} />
+          {isMatriz ? 'Matriz' : 'Filial'}
+        </button>
+
+        <div className="dash-action is-connected" title="Sincronização com o servidor ativa">
+          <CheckCircle2 style={{ width: 18, height: 18 }} />
+          Conectado
+        </div>
+
+        <button type="button" className="dash-action" onClick={onOpenUpload}>
+          <Upload style={{ width: 18, height: 18, color: '#1a56e8' }} />
+          Importar Extrato
+        </button>
+
+        <button type="button" className="dash-action is-primary" onClick={onOpenStartSession}>
+          <PlusCircle style={{ width: 18, height: 18 }} />
+          Nova Conciliação
+        </button>
+      </div>
+
+      {/* Indicadores */}
       <div className="fluent-summary-cards">
         {/* Total Extrato */}
-        <div className="fluent-card">
+        <div className="fluent-card dash-kpi kpi-blue">
+          <div className="kpi-wave back" style={{ background: '#bcd7ff' }} />
+          <div className="kpi-wave" style={{ background: '#cfe3ff' }} />
           <div className="fluent-card-header">
-            <span className="font-bold">Total Lançamentos</span>
-            <Building2 className="w-4 h-4" />
+            <span className="kpi-icon" style={{ background: '#e3efff', color: '#1a56e8' }}>
+              <Coins style={{ width: 18, height: 18 }} />
+            </span>
+            <span style={{ flex: 1, marginLeft: 10, fontWeight: 700, color: '#41536e' }}>Total Lançamentos</span>
           </div>
           <div className="fluent-card-value">
             {formatCurrency(stats.total_sum)}
@@ -523,10 +563,14 @@ export const ReconciliationView: React.FC<ReconciliationViewProps> = ({
         </div>
 
         {/* Pendentes */}
-        <div className="fluent-card warning">
+        <div className="fluent-card dash-kpi kpi-amber">
+          <div className="kpi-wave back" style={{ background: '#f6dfae' }} />
+          <div className="kpi-wave" style={{ background: '#fae9c6' }} />
           <div className="fluent-card-header">
-            <span className="font-bold">Pendentes de Acerto</span>
-            <Clock className="w-4 h-4" />
+            <span className="kpi-icon" style={{ background: '#fdf0d8', color: '#c2410c' }}>
+              <Hourglass style={{ width: 18, height: 18 }} />
+            </span>
+            <span style={{ flex: 1, marginLeft: 10, fontWeight: 700, color: '#41536e' }}>Pendentes de Acerto</span>
           </div>
           <div className="fluent-card-value">
             {formatCurrency(stats.pending_sum)}
@@ -537,124 +581,136 @@ export const ReconciliationView: React.FC<ReconciliationViewProps> = ({
         </div>
 
         {/* Conciliadas */}
-        <div className="fluent-card success">
+        <div className="fluent-card dash-kpi kpi-green">
+          <div className="kpi-wave back" style={{ background: '#bfe8cd' }} />
+          <div className="kpi-wave" style={{ background: '#d4f0de' }} />
           <div className="fluent-card-header">
-            <span className="font-bold">Conciliados & Vinculados</span>
-            <CheckCircle2 className="w-4 h-4" />
+            <span className="kpi-icon" style={{ background: '#e2f7ea', color: '#0f7a45' }}>
+              <CheckCircle2 style={{ width: 18, height: 18 }} />
+            </span>
+            <span style={{ flex: 1, marginLeft: 10, fontWeight: 700, color: '#41536e' }}>Conciliados &amp; Vinculados</span>
           </div>
           <div className="fluent-card-value">
             {formatCurrency(stats.reconciled_sum)}
           </div>
-          <div className="fluent-card-sub flex items-center justify-between">
+          <div className="fluent-card-sub flex items-center justify-between gap-2">
             <span>{stats.reconciled_count || 0} confirmados</span>
-            <span className="font-bold">{percentReconciled}%</span>
+            <span className="dash-pct">{percentReconciled}%</span>
           </div>
         </div>
 
         {/* Devoluções de Pix (Estornados) */}
-        <div className="fluent-card danger">
+        <div className="fluent-card dash-kpi kpi-red">
+          <div className="kpi-wave back" style={{ background: '#f6c9c6' }} />
+          <div className="kpi-wave" style={{ background: '#fadad7' }} />
           <div className="fluent-card-header">
-            <span className="font-bold">Devoluções / Estornos</span>
-            <Undo2 className="w-4 h-4" />
+            <span className="kpi-icon" style={{ background: '#fde7e5', color: '#c62828' }}>
+              <RefreshCcw style={{ width: 18, height: 18 }} />
+            </span>
+            <span style={{ flex: 1, marginLeft: 10, fontWeight: 700, color: '#41536e' }}>Devoluções / Estornos</span>
           </div>
           <div className="fluent-card-value">
             {formatCurrency(stats.returned_sum)}
           </div>
-          <div className="fluent-card-sub font-bold">
-            {stats.returned_count || 0} bloqueados antifraude
+          <div className="fluent-card-sub">
+            {stats.returned_count || 0} bloqueados automaticamente
           </div>
         </div>
 
         {/* Desconsiderados / Depósitos em Agência */}
-        <div className="fluent-card">
+        <div className="fluent-card dash-kpi kpi-slate">
+          <div className="kpi-wave back" style={{ background: '#d8e0ec' }} />
+          <div className="kpi-wave" style={{ background: '#e5ebf4' }} />
           <div className="fluent-card-header">
-            <span className="font-bold">Desconsiderados</span>
-            <EyeOff className="w-4 h-4" />
+            <span className="kpi-icon" style={{ background: '#eef2f8', color: '#475569' }}>
+              <EyeOff style={{ width: 18, height: 18 }} />
+            </span>
+            <span style={{ flex: 1, marginLeft: 10, fontWeight: 700, color: '#41536e' }}>Desconsiderados</span>
           </div>
           <div className="fluent-card-value">
             {formatCurrency(stats.ignored_sum)}
           </div>
           <div className="fluent-card-sub">
-            {stats.ignored_count || 0} fora da prestação
+            {stats.ignored_count || 0} itens de precisão
           </div>
         </div>
       </div>
 
-      {/* Main Filter & Search Toolbar */}
+      {/* Barra de filtros */}
       <div className="fluent-controls-section">
         <div className="fluent-filter-tabs">
-          {/* Direction Tabs */}
+          {/* Direção */}
           <button
             onClick={() => setFilters({ ...filters, type: 'CREDIT', page: 1 })}
-            className={`fluent-chip ${filters.type === 'CREDIT' ? 'active-green font-bold' : ''}`}
+            className={`fluent-chip ${filters.type === 'CREDIT' ? 'active-green' : ''}`}
           >
             Entradas (Créditos)
           </button>
           <button
             onClick={() => setFilters({ ...filters, type: 'DEBIT_RETURN', page: 1 })}
-            className={`fluent-chip flex items-center gap-1 ${filters.type === 'DEBIT_RETURN' ? 'active-red font-bold' : ''}`}
+            className={`fluent-chip flex items-center gap-1.5 ${filters.type === 'DEBIT_RETURN' ? 'active-red' : ''}`}
           >
             <RotateCcw className="w-3.5 h-3.5" /> Pix Devolvidos
           </button>
           <button
             onClick={() => setFilters({ ...filters, type: 'ALL', page: 1 })}
-            className={`fluent-chip ${filters.type === 'ALL' ? 'bg-slate-200 text-slate-800 font-bold' : ''}`}
+            className={`fluent-chip ${filters.type === 'ALL' ? 'active-slate' : ''}`}
           >
             Todas
           </button>
 
-          <div style={{ width: '1px', height: '24px', background: 'var(--border-solid)', margin: '0 8px' }}></div>
+          <div style={{ width: '1px', height: '22px', background: '#e4eaf3', margin: '0 6px' }}></div>
 
-          {/* Status Tabs */}
+          {/* Status */}
           <button
             onClick={() => setFilters({ ...filters, status: 'ALL', page: 1 })}
-            className={`fluent-chip ${filters.status === 'ALL' ? 'bg-slate-200 font-bold' : ''}`}
+            className={`fluent-chip ${filters.status === 'ALL' ? 'active-slate' : ''}`}
           >
             Todos ({stats.total_count || 0})
           </button>
           <button
             onClick={() => setFilters({ ...filters, status: 'PENDING', page: 1 })}
-            className={`fluent-chip ${filters.status === 'PENDING' ? 'active-yellow font-bold' : ''}`}
+            className={`fluent-chip ${filters.status === 'PENDING' ? 'active-yellow' : ''}`}
           >
             Pendentes ({stats.pending_count || 0})
           </button>
           <button
             onClick={() => setFilters({ ...filters, status: 'RECONCILED', page: 1 })}
-            className={`fluent-chip ${filters.status === 'RECONCILED' ? 'active-green font-bold' : ''}`}
+            className={`fluent-chip ${filters.status === 'RECONCILED' ? 'active-green' : ''}`}
           >
             Conciliadas ({stats.reconciled_count || 0})
           </button>
           <button
             onClick={() => setFilters({ ...filters, status: 'RETURNED', page: 1 })}
-            className={`fluent-chip ${filters.status === 'RETURNED' ? 'active-red font-bold' : ''}`}
+            className={`fluent-chip ${filters.status === 'RETURNED' ? 'active-red' : ''}`}
           >
             Devoluções ({stats.returned_count || 0})
           </button>
           <button
             onClick={() => setFilters({ ...filters, status: 'IGNORED', page: 1 })}
-            className={`fluent-chip ${filters.status === 'IGNORED' ? 'bg-slate-200 font-bold' : ''}`}
+            className={`fluent-chip ${filters.status === 'IGNORED' ? 'active-slate' : ''}`}
           >
             Desconsideradas ({stats.ignored_count || 0})
           </button>
         </div>
-        
-        <div className="flex flex-wrap items-center justify-between gap-2.5 mt-4">
-          {/* Quick Filter: Unidentified Payer (Sem Remetente) */}
+
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          {/* Atalho: sem remetente */}
           <button
             onClick={() => setFilters({ ...filters, unidentified_payer: !filters.unidentified_payer, page: 1 })}
-            className={`px-3 py-1.5 rounded-xl font-bold text-xs flex items-center space-x-1.5 transition-all cursor-pointer border ${
+            className={`px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-2 transition-all cursor-pointer border ${
               filters.unidentified_payer
-                ? 'bg-amber-600 text-white border-amber-700 shadow-xs ring-2 ring-amber-200'
+                ? 'bg-amber-500 text-white border-amber-600 shadow-sm ring-2 ring-amber-200'
                 : 'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100 hover:border-amber-300'
             }`}
             title="Filtrar lançamentos cujo remetente/pagador ainda não foi identificado"
           >
-            <UserX className="w-3.5 h-3.5 text-amber-600" />
+            <UserX className="w-4 h-4" style={{ color: filters.unidentified_payer ? '#ffffff' : '#d97706' }} />
             <span>Sem Remetente</span>
             {stats.unidentified_payer_count !== undefined && (
               <span
-                className={`text-[10px] px-1.5 py-0.2 rounded-full font-black ${
-                  filters.unidentified_payer ? 'bg-amber-800 text-amber-100' : 'bg-amber-200/80 text-amber-950'
+                className={`text-[10px] px-2 py-0.5 rounded-full font-black ${
+                  filters.unidentified_payer ? 'bg-amber-700 text-amber-50' : 'bg-amber-200/80 text-amber-950'
                 }`}
               >
                 {stats.unidentified_payer_count}
@@ -662,50 +718,53 @@ export const ReconciliationView: React.FC<ReconciliationViewProps> = ({
             )}
           </button>
 
-          {/* Quick Sort Selector */}
-          <div className="flex items-center space-x-1.5 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-xl text-xs">
-            <ArrowUpDown className="w-3.5 h-3.5 text-slate-500" />
-            <span className="text-slate-500 font-bold text-[11px] whitespace-nowrap">Ordenar:</span>
-            <select
-              value={filters.order_by || 'DATE_DESC'}
-              onChange={(e) => setFilters({ ...filters, order_by: e.target.value as any, page: 1 })}
-              className="bg-transparent font-bold text-slate-800 focus:outline-none cursor-pointer pr-1"
-            >
-              <option value="DATE_DESC">📅 Data mais recente</option>
-              <option value="DATE_ASC">📅 Data mais antiga</option>
-              <option value="AMOUNT_DESC">💰 Maior valor</option>
-              <option value="AMOUNT_ASC">💰 Menor valor</option>
-            </select>
-          </div>
+          <div className="flex flex-wrap items-center gap-2.5 ml-auto">
+            {/* Ordenação */}
+            <div className="flex items-center gap-2 bg-white border border-[#d6dfeb] px-3 py-2 rounded-xl text-xs">
+              <ArrowUpDown className="w-4 h-4 text-slate-500" />
+              <span className="text-slate-500 font-bold text-[11px] whitespace-nowrap">Ordenar:</span>
+              <select
+                value={filters.order_by || 'DATE_DESC'}
+                onChange={(e) => setFilters({ ...filters, order_by: e.target.value as any, page: 1 })}
+                className="bg-transparent font-bold text-slate-800 focus:outline-none cursor-pointer pr-1"
+              >
+                <option value="DATE_DESC">Data mais recente</option>
+                <option value="DATE_ASC">Data mais antiga</option>
+                <option value="AMOUNT_DESC">Maior valor</option>
+                <option value="AMOUNT_ASC">Menor valor</option>
+              </select>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+            </div>
 
-          {/* Advanced Filters Button */}
-          <button
-            onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
-            className={`flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-              showAdvancedFilters || filters.bank !== 'ALL' || filters.is_pix || filters.unidentified_payer || filters.start_date
-                ? 'bg-blue-50 text-blue-700 border-blue-300 ring-2 ring-blue-100 shadow-2xs'
-                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-            }`}
-          >
-            <Filter className="w-3.5 h-3.5" />
-            <span>Filtros Detalhados</span>
-          </button>
+            {/* Filtros detalhados */}
+            <button
+              onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                showAdvancedFilters || filters.bank !== 'ALL' || filters.is_pix || filters.start_date
+                  ? 'bg-blue-50 text-blue-700 border-blue-300 ring-2 ring-blue-100'
+                  : 'bg-white text-slate-700 border-[#d6dfeb] hover:bg-slate-50'
+              }`}
+            >
+              <Filter className="w-4 h-4" />
+              <span>Filtros Detalhados</span>
+            </button>
+          </div>
         </div>
 
-        {/* Row 2: Full-Width Search Input (Large, Spacious & Highly Visible) */}
+        {/* Pesquisa */}
         <div className="relative w-full">
-          <Search className="w-5 h-5 absolute left-3.5 top-3 text-slate-400 pointer-events-none" />
+          <Search className="w-5 h-5 absolute left-4 top-3.5 text-slate-400 pointer-events-none" />
           <input
             type="text"
             placeholder="Pesquisar por nome do pagador/cliente, descrição completa, CPF/CNPJ, FITID, motorista, valor ou número do documento..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-11 pr-10 py-2.5 text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-100 transition-all shadow-2xs"
+            className="w-full bg-white border border-[#d6dfeb] rounded-xl pl-12 pr-11 py-3 text-[13px] font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all"
           />
           {searchInput && (
             <button
               onClick={() => setSearchInput('')}
-              className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-700 p-1 rounded-full hover:bg-slate-200 cursor-pointer transition-colors"
+              className="absolute right-3 top-3 text-slate-400 hover:text-slate-700 p-1 rounded-full hover:bg-slate-100 cursor-pointer transition-colors"
               title="Limpar pesquisa"
             >
               <X className="w-4 h-4" />
@@ -872,8 +931,8 @@ export const ReconciliationView: React.FC<ReconciliationViewProps> = ({
         </div>
       )}
 
-      {/* Sub-bar with selection helpers */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-200 text-xs shadow-xs">
+      {/* Barra de contexto da listagem */}
+      <div className="dash-info">
         <div className="flex items-center space-x-2">
           {isSessionActive && activeDriver ? (
             <div className="flex items-center space-x-2 text-slate-900 font-medium">
@@ -911,8 +970,8 @@ export const ReconciliationView: React.FC<ReconciliationViewProps> = ({
               </button>
             </div>
           ) : (
-            <div className="text-slate-500 flex items-center space-x-1.5">
-              <HelpCircle className="w-4 h-4 text-blue-600" />
+            <div className="flex items-center gap-2">
+              <Info className="w-4 h-4 text-blue-600 shrink-0" />
               <span>
                 Para acertos, inicie uma conciliação informando o motorista. Lançamentos estornados ou desconsiderados ficam travados com segurança.
               </span>
@@ -920,7 +979,7 @@ export const ReconciliationView: React.FC<ReconciliationViewProps> = ({
           )}
         </div>
 
-        <div className="flex items-center space-x-3 text-slate-600">
+        <div className="flex items-center gap-3 shrink-0">
           <span>
             Exibindo <strong>{transactions.length}</strong> de{' '}
             <strong>{pagination.totalItems}</strong> lançamentos
@@ -955,8 +1014,8 @@ export const ReconciliationView: React.FC<ReconciliationViewProps> = ({
         </div>
       )}
 
-      {/* Main Transactions Table */}
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+      {/* Listagem de lançamentos */}
+      <div className="dash-table-card">
         {loading ? (
           <div className="p-12 text-center text-slate-400 space-y-3">
             <div className="w-8 h-8 border-3 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
@@ -1000,9 +1059,9 @@ export const ReconciliationView: React.FC<ReconciliationViewProps> = ({
         ) : (
           <div className="fluent-table-container">
             <table className="fluent-table">
-              <thead className="sticky top-0 z-10 bg-[#f9fbfd] shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
+              <thead className="sticky top-0 z-10 bg-[#f8fafc]">
                 <tr>
-                  <th className="py-3.5 px-4 w-12 text-center">
+                  <th className="py-3 px-4 w-12 text-center">
                     {isSessionActive ? (
                       'Seleção'
                     ) : (
@@ -1020,11 +1079,10 @@ export const ReconciliationView: React.FC<ReconciliationViewProps> = ({
                       />
                     )}
                   </th>
-                  
-                  <th className="py-3.5 px-2 text-center font-bold text-slate-400">#</th>
 
-                  {/* Clickable Date Sort Header */}
-                  <th className="py-3.5 px-4">
+                  <th className="py-3 px-2 text-center">#</th>
+
+                  <th className="py-3 px-4">
                     <button
                       onClick={() =>
                         setFilters({
@@ -1033,26 +1091,26 @@ export const ReconciliationView: React.FC<ReconciliationViewProps> = ({
                           page: 1
                         })
                       }
-                      className="inline-flex items-center space-x-1 font-extrabold text-slate-700 hover:text-blue-700 cursor-pointer uppercase transition-colors"
+                      className="inline-flex items-center gap-1 font-bold uppercase cursor-pointer transition-colors"
+                      style={{ color: filters.order_by?.startsWith('DATE') ? '#1a56e8' : '#7b8aa1' }}
                       title="Clique para alternar ordenação por data"
                     >
                       <span>Data</span>
                       {filters.order_by === 'DATE_DESC' ? (
-                        <ArrowDown className="w-3.5 h-3.5 text-blue-600" />
+                        <ArrowDown className="w-3.5 h-3.5" />
                       ) : filters.order_by === 'DATE_ASC' ? (
-                        <ArrowUp className="w-3.5 h-3.5 text-blue-600" />
+                        <ArrowUp className="w-3.5 h-3.5" />
                       ) : (
-                        <ArrowUpDown className="w-3 h-3 text-slate-400 opacity-60" />
+                        <ArrowUpDown className="w-3.5 h-3.5 opacity-60" />
                       )}
                     </button>
                   </th>
 
-                  <th className="py-3.5 px-4">Banco / Conta</th>
-                  <th className="py-3.5 px-4 min-w-[300px]">Histórico / Descrição Completa</th>
-                  <th className="py-3.5 px-4">Documento / Pix</th>
+                  <th className="py-3 px-4">Banco / Conta</th>
+                  <th className="py-3 px-4 min-w-[300px]">Histórico / Descrição Completa</th>
+                  <th className="py-3 px-4">Documento / Pix</th>
 
-                  {/* Clickable Amount Sort Header */}
-                  <th className="py-3.5 px-4 text-right">
+                  <th className="py-3 px-4 text-right">
                     <button
                       onClick={() =>
                         setFilters({
@@ -1061,22 +1119,23 @@ export const ReconciliationView: React.FC<ReconciliationViewProps> = ({
                           page: 1
                         })
                       }
-                      className="inline-flex items-center space-x-1 font-extrabold text-slate-700 hover:text-blue-700 cursor-pointer uppercase transition-colors ml-auto"
+                      className="inline-flex items-center gap-1 font-bold uppercase cursor-pointer transition-colors ml-auto"
+                      style={{ color: filters.order_by?.startsWith('AMOUNT') ? '#1a56e8' : '#7b8aa1' }}
                       title="Clique para alternar ordenação por valor"
                     >
                       <span>Valor (R$)</span>
                       {filters.order_by === 'AMOUNT_DESC' ? (
-                        <ArrowDown className="w-3.5 h-3.5 text-blue-600" />
+                        <ArrowDown className="w-3.5 h-3.5" />
                       ) : filters.order_by === 'AMOUNT_ASC' ? (
-                        <ArrowUp className="w-3.5 h-3.5 text-blue-600" />
+                        <ArrowUp className="w-3.5 h-3.5" />
                       ) : (
-                        <ArrowUpDown className="w-3 h-3 text-slate-400 opacity-60" />
+                        <ArrowUpDown className="w-3.5 h-3.5 opacity-60" />
                       )}
                     </button>
                   </th>
 
-                  <th className="py-3.5 px-4">Situação & Vínculo Motorista</th>
-                  <th className="py-3.5 px-4 text-center w-36">Ações</th>
+                  <th className="py-3 px-4">Situação &amp; Vínculo Motorista</th>
+                  <th className="py-3 px-2 text-center w-12"></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -1230,10 +1289,10 @@ export const ReconciliationView: React.FC<ReconciliationViewProps> = ({
                       <td className="py-3 px-4 whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           {(['001', '1'].includes(String(tx.bank_code || '').trim()) || tx.bank_name?.toLowerCase().includes('brasil')) && (
-                            <img src="/bancodobrasil.png" alt="Banco do Brasil" className="h-5 w-5 object-contain shrink-0" />
+                            <img src="/bancodobrasil.webp" alt="Banco do Brasil" className="h-5 w-5 object-contain shrink-0" />
                           )}
                           {(String(tx.bank_code || '').trim() === '237' || tx.bank_name?.toLowerCase().includes('bradesco')) && (
-                            <img src="/Bradesco.png" alt="Banco Bradesco" className="h-5 w-5 object-contain shrink-0" />
+                            <img src="/bradesco.webp" alt="Banco Bradesco" className="h-5 w-5 object-contain shrink-0" />
                           )}
                           <div>
                             <span className="font-bold text-slate-900">{tx.bank_name}</span>
@@ -1248,8 +1307,8 @@ export const ReconciliationView: React.FC<ReconciliationViewProps> = ({
                       <td className="py-3 px-4 min-w-[280px]">
                         {/* Payer / Counterparty highlighted if available */}
                         {tx.counterparty_name && (
-                          <div className="text-xs font-black text-slate-900 flex items-center gap-1.5 mb-1 bg-blue-50 text-blue-950 px-2 py-0.5 rounded-md border border-blue-200/80 inline-flex">
-                            <User className="w-3 h-3 text-blue-600 shrink-0" />
+                          <div className="dash-payer mb-1">
+                            <User className="w-3 h-3 shrink-0" />
                             <span>{tx.counterparty_name}</span>
                             {tx.counterparty_doc && (
                               <span className="text-[10px] text-slate-500 font-mono font-normal">
@@ -1264,7 +1323,7 @@ export const ReconciliationView: React.FC<ReconciliationViewProps> = ({
                             <img src="/logopix.png" alt="PIX" className="h-[18px] inline-block mr-1.5 align-text-bottom" />
                           )}
                           {isCobranca && !isPix && (
-                            <img src="/cobrança.png" alt="Cobrança" className="h-[18px] inline-block mr-1.5 align-text-bottom" />
+                            <img src="/cobranca.webp" alt="Cobrança" className="h-[18px] inline-block mr-1.5 align-text-bottom" />
                           )}
                           {isReturned && (
                             <span className="bg-red-100 text-red-800 border border-red-300 px-1.5 py-0.5 rounded text-[9px] font-bold mr-1.5 inline-block">
@@ -1332,10 +1391,10 @@ export const ReconciliationView: React.FC<ReconciliationViewProps> = ({
                       <td className="py-3 px-4">
                         {isReconciled ? (
                           <div className="space-y-1">
-                            <div className="inline-flex items-center space-x-1.5 bg-emerald-100 text-emerald-900 border border-emerald-300 px-2 py-0.5 rounded-md text-[11px] font-bold">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
+                            <span className="dash-status ok">
+                              <CheckCircle2 className="w-3.5 h-3.5" />
                               <span>{isDebit ? 'Saída Vinculada' : 'Conciliado & Bloqueado'}</span>
-                            </div>
+                            </span>
                             {tx.driver_name && (
                               <div className="text-[11px] text-slate-800 font-bold flex items-center gap-1">
                                 <Truck className="w-3.5 h-3.5 text-blue-600 shrink-0" />
@@ -1352,8 +1411,8 @@ export const ReconciliationView: React.FC<ReconciliationViewProps> = ({
                           </div>
                         ) : isReturned ? (
                           <div className="space-y-1">
-                            <span className="inline-flex items-center space-x-1 bg-red-100 text-red-900 border border-red-300 px-2 py-0.5 rounded-md text-[11px] font-bold">
-                              <Lock className="w-3 h-3 text-red-700" />
+                            <span className="dash-status returned">
+                              <Lock className="w-3 h-3" />
                               <span>BLOQUEADA - DEVOLVIDA AO CLIENTE</span>
                             </span>
                             <p className="text-[10px] text-red-700 font-semibold leading-tight">
@@ -1374,8 +1433,8 @@ export const ReconciliationView: React.FC<ReconciliationViewProps> = ({
                           </div>
                         ) : isIgnored ? (
                           <div className="space-y-0.5">
-                            <span className="inline-flex items-center space-x-1 bg-slate-200 text-slate-800 border border-slate-300 px-2 py-0.5 rounded-md text-[11px] font-bold">
-                              <EyeOff className="w-3 h-3 text-slate-600" />
+                            <span className="dash-status ignored">
+                              <EyeOff className="w-3 h-3" />
                               <span>Desconsiderado da Prestação</span>
                             </span>
                             <p className="text-[10px] text-slate-500 truncate">
@@ -1384,16 +1443,16 @@ export const ReconciliationView: React.FC<ReconciliationViewProps> = ({
                           </div>
                         ) : isDebit ? (
                           <div className="space-y-1">
-                            <span className="inline-flex items-center space-x-1 bg-amber-50 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-md text-[11px] font-semibold">
-                              <RotateCcw className="w-3 h-3 text-amber-600" />
+                            <span className="dash-status pending">
+                              <RotateCcw className="w-3 h-3" />
                               <span>Saída Pendente de Vínculo</span>
                             </span>
                           </div>
                         ) : isTemporarilyLockedByOther ? (
                           <div className="space-y-1">
                             <div className="flex items-center gap-1.5">
-                              <span className="inline-flex items-center space-x-1 bg-red-100 text-red-800 border border-red-300 px-2 py-0.5 rounded-md text-[11px] font-bold">
-                                <Lock className="w-3 h-3 text-red-700" />
+                              <span className="dash-status locked">
+                                <Lock className="w-3 h-3" />
                                 <span>Bloqueado em tempo real</span>
                               </span>
                             </div>
@@ -1415,10 +1474,11 @@ export const ReconciliationView: React.FC<ReconciliationViewProps> = ({
                         ) : isLockedByMeInAnotherSession ? (
                           <div className="space-y-1">
                             <div className="flex items-center gap-1.5">
-                              <span className="inline-flex items-center space-x-1 bg-blue-50 text-blue-800 border border-blue-300 px-2 py-0.5 rounded-md text-[11px] font-bold cursor-pointer hover:bg-blue-100 transition-colors"
+                              <span className="dash-status mine"
                                     onClick={(e) => { e.stopPropagation(); toggleTransaction(tx); }}
+                                    style={{ cursor: 'pointer' }}
                                     title="Clique para destravar">
-                                <Lock className="w-3 h-3 text-blue-700" />
+                                <Lock className="w-3 h-3" />
                                 <span>Bloqueado por você</span>
                               </span>
                             </div>
@@ -1429,8 +1489,8 @@ export const ReconciliationView: React.FC<ReconciliationViewProps> = ({
                             </div>
                           </div>
                         ) : (
-                          <span className="inline-flex items-center space-x-1 bg-amber-50 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-md text-[11px] font-semibold">
-                            <Clock className="w-3 h-3 text-amber-600" />
+                          <span className="dash-status pending">
+                            <Clock className="w-3 h-3" />
                             <span>Aguardando Conferência</span>
                           </span>
                         )}
@@ -1449,7 +1509,7 @@ export const ReconciliationView: React.FC<ReconciliationViewProps> = ({
                           }`}
                           title="Ações"
                         >
-                          <Menu className="w-5 h-5" />
+                          <MoreVertical className="w-5 h-5" />
                         </button>
 
                         {openMenuTxId === tx.id && (

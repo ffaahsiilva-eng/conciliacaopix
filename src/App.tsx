@@ -1,28 +1,39 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CompanyProvider, useCompany } from './context/CompanyContext';
 import { ReconciliationSessionProvider, useReconciliationSession } from './context/ReconciliationSessionContext';
 import { Sidebar } from './components/Sidebar';
 import { TopHeader } from './components/TopHeader';
 import { DriverSessionBar } from './components/DriverSessionBar';
-import { UploadModal } from './components/UploadModal';
-import { StartSessionModal } from './components/StartSessionModal';
-import { FinishSessionModal } from './components/FinishSessionModal';
-import { DriverModal } from './components/DriverModal';
-import { ReopenModal } from './components/ReopenModal';
 import { ReconciliationView } from './views/ReconciliationView';
-import { DriversView } from './views/DriversView';
-import { SessionsView } from './views/SessionsView';
-import { BatchesView } from './views/BatchesView';
-import { ReportsView } from './views/ReportsView';
-import { LogsView } from './views/LogsView';
-import { UsersView } from './views/UsersView';
-import { BackupView } from './views/BackupView';
 import { BankAccount, Driver, Transaction } from './types';
 import { api, formatCurrency, subscribeToRealtimeEvents } from './services/api';
-import { CheckCircle2, Truck, X, Activity } from 'lucide-react';
+import { CheckCircle2, Truck, X, Activity, ShieldCheck, Cloud } from 'lucide-react';
 import { LoginScreen } from './components/LoginScreen';
 import { LiveConciliationPanel } from './components/LiveConciliationPanel';
+
+// Telas e modais fora da primeira pintura são carregados sob demanda.
+// Antes tudo isso entrava no bundle inicial (~580 KB): o navegador precisava
+// baixar e executar código de telas que o operador talvez nunca abra, atrasando
+// a tela de login e a conciliação.
+const UploadModal = React.lazy(() => import('./components/UploadModal').then((m) => ({ default: m.UploadModal })));
+const StartSessionModal = React.lazy(() => import('./components/StartSessionModal').then((m) => ({ default: m.StartSessionModal })));
+const FinishSessionModal = React.lazy(() => import('./components/FinishSessionModal').then((m) => ({ default: m.FinishSessionModal })));
+const DriverModal = React.lazy(() => import('./components/DriverModal').then((m) => ({ default: m.DriverModal })));
+const ReopenModal = React.lazy(() => import('./components/ReopenModal').then((m) => ({ default: m.ReopenModal })));
+const DriversView = React.lazy(() => import('./views/DriversView').then((m) => ({ default: m.DriversView })));
+const SessionsView = React.lazy(() => import('./views/SessionsView').then((m) => ({ default: m.SessionsView })));
+const BatchesView = React.lazy(() => import('./views/BatchesView').then((m) => ({ default: m.BatchesView })));
+const ReportsView = React.lazy(() => import('./views/ReportsView').then((m) => ({ default: m.ReportsView })));
+const LogsView = React.lazy(() => import('./views/LogsView').then((m) => ({ default: m.LogsView })));
+const UsersView = React.lazy(() => import('./views/UsersView').then((m) => ({ default: m.UsersView })));
+const BackupView = React.lazy(() => import('./views/BackupView').then((m) => ({ default: m.BackupView })));
+
+const ViewFallback = () => (
+  <div className="flex items-center justify-center py-24">
+    <div className="w-7 h-7 border-3 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+  </div>
+);
 
 function AppContent() {
   const { currentUser, loading: authLoading } = useAuth();
@@ -237,7 +248,8 @@ function AppContent() {
 
         {/* Main View Area */}
         <main className="flex-1 overflow-y-auto min-h-0 w-full relative">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
+          <div className={currentTab === 'conciliation' ? 'w-full' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full'}>
+          <Suspense fallback={<ViewFallback />}>
           {currentTab === 'conciliation' && (
             <ReconciliationView
               banks={banks}
@@ -272,23 +284,28 @@ function AppContent() {
           )}
 
           {currentTab === 'users' && <UsersView />}
+          </Suspense>
           </div>
         </main>
 
         {/* Footer */}
-        <footer className="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-auto">
-          <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-            <p className="font-semibold text-slate-600">
-              ConciliaPix • Sistema de Conciliação Bancária & Motoristas
-            </p>
-            <p className="text-[11px] text-slate-400">
-              Banco de Dados com Travas de Segurança • Sincronização em Nuvem em Tempo Real
-            </p>
+        <footer className="dash-footer">
+          <p style={{ margin: 0, fontWeight: 700, color: '#0b1b34' }}>
+            ConciliaPix <span style={{ color: '#f5b400' }}>Pro</span>
+            <span style={{ color: '#94a3b8', fontWeight: 500 }}> • Sistema de Conciliação Bancária &amp; Motoristas</span>
+          </p>
+          <div className="flex items-center gap-2">
+            <ShieldCheck style={{ width: 15, height: 15, color: '#1a56e8' }} />
+            <span style={{ color: '#51637d', fontWeight: 600 }}>
+              Banco de Dados com travas de segurança • Sincronização em Nuvem em tempo real
+            </span>
+            <Cloud style={{ width: 16, height: 16, color: '#16a34a' }} />
           </div>
         </footer>
       </div>
 
       {/* Modals */}
+      <Suspense fallback={null}>
       <UploadModal
         isOpen={uploadModalOpen}
         onClose={() => setUploadModalOpen(false)}
@@ -330,6 +347,7 @@ function AppContent() {
         transaction={txToReopen}
         onSuccess={fetchAuxData}
       />
+      </Suspense>
 
       {/* Global Toasts (Bottom Right) */}
       <div className="fixed bottom-4 right-4 z-[9999] flex flex-col gap-2 pointer-events-none">

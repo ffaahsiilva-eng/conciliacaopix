@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { ReconciliationSession, Transaction, Driver } from '../types';
 import { api, formatCurrency, formatDateTime, formatPlate, formatDate, subscribeToRealtimeEvents } from '../services/api';
 import { LicensePlateBadge } from '../components/LicensePlateBadge';
@@ -30,12 +30,21 @@ export const SessionsView: React.FC = () => {
   const [sessions, setSessions] = useState<ReconciliationSession[]>([]);
   const [drivers, setDrivers] = useState<Driver[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const hasLoadedOnce = useRef(false);
+
+  // Paginação local: 488 acertos no DOM de uma vez custavam ~600 ms de
+  // renderização. Com 25 linhas por página o primeiro desenho é imediato.
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
 
   // Filters state
   const [selectedDriverId, setSelectedDriverId] = useState<string>('ALL');
   const [startDate, setStartDate] = useState<string>('');
   const [endDate, setEndDate] = useState<string>('');
   const [searchTerm, setSearchTerm] = useState<string>('');
+  // Busca com atraso curto: evita um request por tecla digitada.
+  const [debouncedSearch, setDebouncedSearch] = useState<string>('');
 
   const [selectedSession, setSelectedSession] = useState<{
     session: ReconciliationSession;
@@ -61,18 +70,24 @@ export const SessionsView: React.FC = () => {
 
   const fetchSessions = async () => {
     try {
-      setLoading(true);
+      if (hasLoadedOnce.current) {
+        setRefreshing(true);
+      } else {
+        setLoading(true);
+      }
       const data = await api.getSessions({
         driver_id: selectedDriverId,
         start_date: startDate,
         end_date: endDate,
-        search: searchTerm
+        search: debouncedSearch
       });
       setSessions(data);
+      hasLoadedOnce.current = true;
     } catch (err) {
       console.error('Failed to load sessions:', err);
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   };
 
@@ -82,7 +97,17 @@ export const SessionsView: React.FC = () => {
 
   useEffect(() => {
     fetchSessions();
-  }, [currentCompany?.id, selectedDriverId, startDate, endDate, searchTerm]);
+  }, [currentCompany?.id, selectedDriverId, startDate, endDate, debouncedSearch]);
+
+  // Volta para a primeira página sempre que o conjunto de resultados muda.
+  useEffect(() => {
+    setPage(1);
+  }, [currentCompany?.id, selectedDriverId, startDate, endDate, debouncedSearch, pageSize]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(searchTerm.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
 
   // Reflete em tempo real qualquer acerto finalizado, cancelado ou excluído —
   // inclusive por outro operador. Sem isso, o cancelamento feito na tela de
@@ -99,7 +124,7 @@ export const SessionsView: React.FC = () => {
       }
     });
     return () => unsubscribe();
-  }, [currentCompany?.id, selectedDriverId, startDate, endDate, searchTerm]);
+  }, [currentCompany?.id, selectedDriverId, startDate, endDate, debouncedSearch]);
 
   const handleOpenDetails = async (session: ReconciliationSession) => {
     try {
@@ -324,10 +349,36 @@ export const SessionsView: React.FC = () => {
     doc.save(`acerto_${session.driver_name.toLowerCase().replace(/\s+/g, '_')}_${session.id}.pdf`);
   };
 
-  const totalConciliated = sessions.reduce((acc, s) => acc + (s.total_amount || 0), 0);
-  const totalMissing = sessions.reduce((acc, s) => acc + (s.missing_amount || 0), 0);
-  const totalItemsCount = sessions.reduce((acc, s) => acc + (s.total_items || 0), 0);
-  const sessionsWithMissing = sessions.filter((s) => (s.missing_amount || 0) > 0).length;
+  // Cálculos e recorte memoizados: só recalculam quando a lista muda.
+  const { totalConciliated, totalMissing, totalItemsCount, sessionsWithMissing } = useMemo(() => {
+    let conciliated = 0;
+    let missing = 0;
+    let items = 0;
+    let withMissing = 0;
+    for (const s of sessions) {
+      conciliated += s.total_amount || 0;
+      const gap = s.missing_amount || 0;
+      missing += gap;
+      items += s.total_items || 0;
+      if (gap > 0) withMissing += 1;
+    }
+    return {
+      totalConciliated: conciliated,
+      totalMissing: missing,
+      totalItemsCount: items,
+      sessionsWithMissing: withMissing
+    };
+  }, [sessions]);
+
+  const totalPages = Math.max(1, Math.ceil(sessions.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const pageStart = (safePage - 1) * pageSize;
+  const visibleSessions = useMemo(
+    () => sessions.slice(pageStart, pageStart + pageSize),
+    [sessions, pageStart, pageSize]
+  );
+  const rangeFrom = sessions.length === 0 ? 0 : pageStart + 1;
+  const rangeTo = Math.min(pageStart + pageSize, sessions.length);
 
   return (
     <div className="space-y-6">
@@ -354,7 +405,13 @@ export const SessionsView: React.FC = () => {
             <p className="text-xs text-slate-500 font-bold">
               {hasActiveFilters ? 'Acertos Filtrados' : 'Acertos Finalizados'}
             </p>
-            <p className="text-2xl font-extrabold text-slate-900 mt-1">{sessions.length}</p>
+            <p className="text-2xl font-extrabold text-slate-900 mt-1">
+              {loading ? (
+                <span className="inline-block h-6 w-20 rounded-md bg-slate-200 animate-pulse align-middle" />
+              ) : (
+                sessions.length
+              )}
+            </p>
             <p className="text-[11px] text-slate-500 mt-0.5">
               {hasActiveFilters ? 'Resultados com os filtros aplicados' : 'Sessões concluídas'}
             </p>
@@ -370,7 +427,11 @@ export const SessionsView: React.FC = () => {
               {hasActiveFilters ? 'Total do Período' : 'Total Pix Conciliado'}
             </p>
             <p className="text-2xl font-extrabold text-emerald-600 mt-1">
-              {formatCurrency(totalConciliated)}
+              {loading ? (
+                <span className="inline-block h-6 w-32 rounded-md bg-emerald-100 animate-pulse align-middle" />
+              ) : (
+                formatCurrency(totalConciliated)
+              )}
             </p>
             <p className="text-[11px] text-slate-500 mt-0.5">
               {hasActiveFilters ? 'Soma dos acertos selecionados' : 'Soma de todos os motoristas'}
@@ -389,7 +450,11 @@ export const SessionsView: React.FC = () => {
               {hasActiveFilters ? 'Faltante no Período' : 'Valor Geral Faltante'}
             </p>
             <p className={`text-2xl font-extrabold mt-1 ${totalMissing > 0 ? 'text-red-600' : 'text-slate-800'}`}>
-              {formatCurrency(totalMissing)}
+              {loading ? (
+                <span className="inline-block h-6 w-32 rounded-md bg-amber-100 animate-pulse align-middle" />
+              ) : (
+                formatCurrency(totalMissing)
+              )}
             </p>
             <p className="text-[11px] text-slate-500 mt-0.5">
               {sessionsWithMissing > 0
@@ -407,7 +472,13 @@ export const SessionsView: React.FC = () => {
         <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex items-center justify-between">
           <div>
             <p className="text-xs text-slate-500 font-bold">Total de Pix Conferidos</p>
-            <p className="text-2xl font-extrabold text-blue-600 mt-1">{totalItemsCount}</p>
+            <p className="text-2xl font-extrabold text-blue-600 mt-1">
+              {loading ? (
+                <span className="inline-block h-6 w-20 rounded-md bg-blue-100 animate-pulse align-middle" />
+              ) : (
+                totalItemsCount
+              )}
+            </p>
             <p className="text-[11px] text-slate-500 mt-0.5">Comprovantes vinculados</p>
           </div>
           <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center">
@@ -578,6 +649,11 @@ export const SessionsView: React.FC = () => {
 
       {/* Sessions Table */}
       <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+        {refreshing && (
+          <div className="h-0.5 w-full bg-blue-100 overflow-hidden">
+            <div className="h-full w-full bg-blue-600/70 animate-pulse" />
+          </div>
+        )}
         {loading ? (
           <div className="p-12 text-center text-slate-400">
             <div className="w-8 h-8 border-3 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
@@ -615,7 +691,7 @@ export const SessionsView: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {sessions.map((s) => (
+                {visibleSessions.map((s) => (
                   <tr
                     key={s.id}
                     onClick={() => handleOpenDetails(s)}
@@ -688,6 +764,52 @@ export const SessionsView: React.FC = () => {
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+
+        {/* Paginação */}
+        {!loading && sessions.length > 0 && (
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-slate-200 bg-slate-50/70">
+            <div className="flex items-center gap-3 text-[11px] font-semibold text-slate-600">
+              <span>
+                Exibindo <strong className="text-slate-900">{rangeFrom}–{rangeTo}</strong> de{' '}
+                <strong className="text-slate-900">{sessions.length}</strong> acertos
+              </span>
+              <label className="flex items-center gap-1.5">
+                <span className="text-slate-500">por página:</span>
+                <select
+                  value={pageSize}
+                  onChange={(e) => setPageSize(Number(e.target.value))}
+                  className="bg-white border border-slate-200 rounded-lg px-2 py-1 font-bold text-slate-800 focus:outline-none focus:border-blue-500 cursor-pointer"
+                >
+                  <option value={25}>25</option>
+                  <option value={50}>50</option>
+                  <option value={100}>100</option>
+                </select>
+              </label>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setPage(Math.max(1, safePage - 1))}
+                disabled={safePage <= 1}
+                className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+              >
+                Anterior
+              </button>
+              <span className="px-2 text-[11px] font-bold text-slate-700">
+                Página {safePage} de {totalPages}
+              </span>
+              <button
+                type="button"
+                onClick={() => setPage(Math.min(totalPages, safePage + 1))}
+                disabled={safePage >= totalPages}
+                className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+              >
+                Próxima
+              </button>
+            </div>
           </div>
         )}
       </div>
@@ -871,10 +993,10 @@ export const SessionsView: React.FC = () => {
                           <div className="text-[11px] text-slate-500 flex items-center gap-2 flex-wrap">
                             <span className="flex items-center gap-1">
                               {(tx.bank_code === '001' || tx.bank_name?.toLowerCase().includes('brasil')) && (
-                                <img src="/bancodobrasil.png" alt="Banco do Brasil" className="h-3 w-3 object-contain shrink-0" />
+                                <img src="/bancodobrasil.webp" alt="Banco do Brasil" className="h-3 w-3 object-contain shrink-0" />
                               )}
                               {(String(tx.bank_code || '').trim() === '237' || tx.bank_name?.toLowerCase().includes('bradesco')) && (
-                                <img src="/Bradesco.png" alt="Banco Bradesco" className="h-3 w-3 object-contain shrink-0" />
+                                <img src="/bradesco.webp" alt="Banco Bradesco" className="h-3 w-3 object-contain shrink-0" />
                               )}
                               {tx.bank_name}
                             </span>

@@ -194,10 +194,10 @@ export const TransactionDetailsModal: React.FC<TransactionDetailsModalProps> = (
               <span className="text-[11px] text-slate-500 flex items-center gap-1.5 mt-0.5">
                 <span>Banco:</span>
                 {(transaction.bank_code === '001' || transaction.bank_name?.toLowerCase().includes('brasil')) && (
-                  <img src="/bancodobrasil.png" alt="Banco do Brasil" className="h-4 w-4 object-contain shrink-0" />
+                  <img src="/bancodobrasil.webp" alt="Banco do Brasil" className="h-4 w-4 object-contain shrink-0" />
                 )}
                 {(String(transaction.bank_code || '').trim() === '237' || transaction.bank_name?.toLowerCase().includes('bradesco')) && (
-                  <img src="/Bradesco.png" alt="Banco Bradesco" className="h-4 w-4 object-contain shrink-0" />
+                  <img src="/bradesco.webp" alt="Banco Bradesco" className="h-4 w-4 object-contain shrink-0" />
                 )}
                 <strong>{transaction.bank_name}</strong>
               </span>

@@ -703,9 +703,9 @@ export const ReportsView: React.FC = () => {
                       <tr key={idx} className="hover:bg-slate-50 transition-colors">
                         <td className="py-3.5 px-2 font-bold text-slate-900 flex items-center gap-2">
                           {b.bank_name?.toLowerCase().includes('brasil') ? (
-                            <img src="/bancodobrasil.png" alt="Banco do Brasil" className="h-5 w-5 object-contain shrink-0" />
+                            <img src="/bancodobrasil.webp" alt="Banco do Brasil" className="h-5 w-5 object-contain shrink-0" />
                           ) : b.bank_name?.toLowerCase().includes('bradesco') ? (
-                            <img src="/Bradesco.png" alt="Banco Bradesco" className="h-5 w-5 object-contain shrink-0" />
+                            <img src="/bradesco.webp" alt="Banco Bradesco" className="h-5 w-5 object-contain shrink-0" />
                           ) : (
                             <Building2 className="w-4 h-4 text-blue-600" />
                           )}

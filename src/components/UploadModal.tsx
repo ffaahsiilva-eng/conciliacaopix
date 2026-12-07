@@ -543,9 +543,9 @@ NEWFILESPEC:NONE
                     className="bg-slate-50 border border-slate-200 p-2.5 rounded-xl flex items-center space-x-2"
                   >
                     {(b.bank_code === '001' || b.bank_name?.toLowerCase().includes('brasil')) ? (
-                      <img src="/bancodobrasil.png" alt="Banco do Brasil" className="h-5 w-5 object-contain shrink-0" />
+                      <img src="/bancodobrasil.webp" alt="Banco do Brasil" className="h-5 w-5 object-contain shrink-0" />
                     ) : (String(b.bank_code || '').trim() === '237' || b.bank_name?.toLowerCase().includes('bradesco')) ? (
-                      <img src="/Bradesco.png" alt="Banco Bradesco" className="h-5 w-5 object-contain shrink-0" />
+                      <img src="/bradesco.webp" alt="Banco Bradesco" className="h-5 w-5 object-contain shrink-0" />
                     ) : (
                       <span
                         className="w-2.5 h-2.5 rounded-full shrink-0"

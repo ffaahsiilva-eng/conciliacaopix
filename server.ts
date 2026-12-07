@@ -3400,15 +3400,15 @@ app.get('/api/health', async (req, res) => {
 
   // Snapshot no Supabase
   try {
-    const snap = await safeCloudSqlQuery<{ data: string; updated_at: Date }>(
-      `SELECT data, updated_at FROM system_snapshots WHERE key = 'main_db'`,
+    const snap = await safeCloudSqlQuery<{ data_len: number; updated_at: Date }>(
+      `SELECT length(data) as data_len, updated_at FROM system_snapshots WHERE key = 'main_db'`,
       undefined,
       30000
     );
-    if (snap && snap.rows.length > 0 && snap.rows[0].data) {
+    if (snap && snap.rows.length > 0 && snap.rows[0].data_len) {
       result.snapshot = {
         existe: true,
-        bytesBase64: snap.rows[0].data.length,
+        bytesBase64: Number(snap.rows[0].data_len),
         atualizadoEm: new Date(snap.rows[0].updated_at).toISOString(),
       };
     } else {

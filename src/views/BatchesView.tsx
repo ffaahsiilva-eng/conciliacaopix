@@ -272,10 +272,10 @@ export const BatchesView: React.FC<BatchesViewProps> = ({ onOpenUpload }) => {
 
                   <span className="text-[11px] text-slate-500 font-medium truncate flex items-center gap-1">
                     {(b.bank_code === '001' || b.bank_name?.toLowerCase().includes('brasil')) && (
-                      <img src="/bancodobrasil.png" alt="Banco do Brasil" className="h-3.5 w-3.5 object-contain shrink-0" />
+                      <img src="/bancodobrasil.webp" alt="Banco do Brasil" className="h-3.5 w-3.5 object-contain shrink-0" />
                     )}
                     {(String(b.bank_code || '').trim() === '237' || b.bank_name?.toLowerCase().includes('bradesco')) && (
-                      <img src="/Bradesco.png" alt="Banco Bradesco" className="h-3.5 w-3.5 object-contain shrink-0" />
+                      <img src="/bradesco.webp" alt="Banco Bradesco" className="h-3.5 w-3.5 object-contain shrink-0" />
                     )}
                     <span>{b.bank_name}</span>
                   </span>
@@ -370,10 +370,10 @@ export const BatchesView: React.FC<BatchesViewProps> = ({ onOpenUpload }) => {
                     <td className="py-3.5 px-4 text-slate-800 whitespace-nowrap font-medium">
                       <div className="flex items-center gap-1.5">
                         {(b.bank_code === '001' || b.bank_name?.toLowerCase().includes('brasil')) && (
-                          <img src="/bancodobrasil.png" alt="Banco do Brasil" className="h-4 w-4 object-contain shrink-0" />
+                          <img src="/bancodobrasil.webp" alt="Banco do Brasil" className="h-4 w-4 object-contain shrink-0" />
                         )}
                         {(String(b.bank_code || '').trim() === '237' || b.bank_name?.toLowerCase().includes('bradesco')) && (
-                          <img src="/Bradesco.png" alt="Banco Bradesco" className="h-4 w-4 object-contain shrink-0" />
+                          <img src="/bradesco.webp" alt="Banco Bradesco" className="h-4 w-4 object-contain shrink-0" />
                         )}
                         <span>{b.bank_name}</span>
                       </div>

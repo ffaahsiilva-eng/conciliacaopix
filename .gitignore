@@ -28,3 +28,8 @@ data/*.prev
 data/backups/
 data/_backups/
 scratch/
+# Dumps locais de migracao/backup (dados de producao, nao versionar)
+backup-conciliapix-completo.json
+supabase_restore.sql
+*.sqlite.bak
+

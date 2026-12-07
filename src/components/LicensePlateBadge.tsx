@@ -9,7 +9,7 @@ export const LicensePlateBadge: React.FC<{ plate: string | null | undefined, cla
     <div 
       className={`relative inline-flex items-center justify-center font-extrabold shadow-sm rounded-md overflow-hidden ${className}`}
       style={{
-        backgroundImage: "url('/placa.png')",
+        backgroundImage: "url('/placa.webp')",
         backgroundSize: '100% 100%',
         backgroundPosition: 'center',
         backgroundRepeat: 'no-repeat',

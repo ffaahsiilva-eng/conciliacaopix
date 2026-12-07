@@ -535,7 +535,9 @@ export async function saveSnapshotToCloudSql(buffer: Buffer, options?: PersistOp
     return;
   }
 
-  // Compress with level 1 (fastest speed, minimal CPU usage to prevent request latency)
+  // Compressão em nível 1: ~6x mais rápido que o nível 9 (100 ms contra
+  // ~600 ms num banco de 17 MB) e só ~14% maior no upload. O nível 9 estava
+  // segurando o event loop a cada gravação.
   const compressed = gzipSync(buffer, { level: 1 });
   const b64 = compressed.toString('base64');
 
@@ -613,7 +615,7 @@ export async function saveSnapshotToCloudSql(buffer: Buffer, options?: PersistOp
 // tranquilo no free tier de 500MB do Supabase.
 // ============================================================================
 
-const HISTORY_RETENTION = 10;
+const HISTORY_RETENTION = 3; // Mantem banco Supabase abaixo de 15MB
 const HISTORY_MIN_INTERVAL_MS = 60 * 60 * 1000; // no máximo 1 registro por hora
 let lastHistorySaveMs = 0;
 
@@ -886,7 +888,7 @@ export function getBootDiagnostics() {
 }
 
 let lastCloudCheckMs = 0;
-const CLOUD_CHECK_THROTTLE_MS = 2500;
+const CLOUD_CHECK_THROTTLE_MS = 60000; // 60s throttle contra Egress
 
 export async function getDatabase(): Promise<Database> {
   const now = Date.now();
@@ -958,6 +960,30 @@ export async function getDatabase(): Promise<Database> {
       // Registra o mtime do arquivo local ANTES de qualquer escrita.
       markLocalFileFresh();
 
+      // No Vercel (onde /tmp é efêmero), o banco local só existe se já foi
+      // baixado nesta mesma instância. O arquivo bundled no repositório é
+      // apenas uma rede de segurança para quando o Supabase não responde.
+      const bundledDbFile = path.resolve(process.cwd(), 'data', 'conciliapix.sqlite');
+      const bundledExists = isVercel && fs.existsSync(bundledDbFile);
+
+      // 1. Consulta leve de metadados no Supabase (~40 bytes).
+      // Feita ANTES de ler o arquivo local: se a nuvem tem snapshot, o
+      // conteúdo do arquivo local é irrelevante (o download sobrescreve).
+      const meta = await getCloudSnapshotMetadata();
+      const cloudAvailable = !!(meta && meta.exists);
+
+      // Copiar 15 MB do banco bundled para /tmp só compensa quando não há
+      // snapshot na nuvem. Antes isso acontecia em todo cold start e o arquivo
+      // era descartado logo em seguida, ao baixar o snapshot real.
+      if (bundledExists && !cloudAvailable && !fs.existsSync(DB_FILE)) {
+        try {
+          fs.copyFileSync(bundledDbFile, DB_FILE);
+          console.log('[DB Boot] /tmp inicializado a partir do banco bundled: ' + fs.statSync(DB_FILE).size + ' bytes');
+        } catch (copyErr) {
+          console.warn('[DB Boot] Falha ao copiar banco bundled para /tmp:', copyErr);
+        }
+      }
+
       // Verifica se temos um arquivo local com dados utilizáveis
       let localHasData = false;
       let localBuf: Buffer | null = null;
@@ -970,10 +996,7 @@ export async function getDatabase(): Promise<Database> {
         } catch (_) {}
       }
 
-      // 1. Consulta leve de metadados no Supabase (~40 bytes).
       // ECONOMIA DE EGRESS: Só baixa os 3MB se o arquivo local estiver ausente ou desatualizado.
-      const meta = await getCloudSnapshotMetadata();
-
       let shouldDownloadCloud = false;
 
       if (meta && meta.exists) {
@@ -1083,6 +1106,10 @@ export async function getDatabase(): Promise<Database> {
 
     // 3. If neither exists, create fresh and seed schema
     const isBrandNew = !instance;
+    if (isBrandNew && getCloudSqlPool()) {
+      dbInitPromise = null;
+      throw new Error('Banco de dados temporariamente indisponível no Supabase. Recarregue a página.');
+    }
     const dbToUse: Database = instance || new SQL.Database();
     dbInstance = dbToUse;
 
@@ -1159,11 +1186,14 @@ const BACKUP_MIN_INTERVAL_MS = 5 * 60 * 1000; // no máximo 1 backup a cada 5 mi
  * (permite fazer backup de um snapshot vindo do Cloud SQL).
  */
 export function createLocalBackup(reason: string, buffer?: Buffer): void {
+  // Na Vercel o /tmp é efêmero: o arquivo de backup morre junto com a
+  // instância e o diretório nem chega a existir. Exportar 17 MB do banco em
+  // memória para gravar em lugar nenhum só custava tempo no boot e em cada
+  // gravação.
+  if (isVercel) return;
   try {
-    if (!isVercel) {
-      if (!fs.existsSync(BACKUP_DIR)) {
-        fs.mkdirSync(BACKUP_DIR, { recursive: true });
-      }
+    if (!fs.existsSync(BACKUP_DIR)) {
+      fs.mkdirSync(BACKUP_DIR, { recursive: true });
     }
 
     const data = buffer || dbInstance?.export();

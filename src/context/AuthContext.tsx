@@ -60,8 +60,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // é a única fonte de verdade, isolado por navegador/aba.
     (async () => {
       try {
-        await fetchUsers();
-        await fetchMe();
+        // As duas chamadas são independentes; em série cada uma pagava um
+        // round-trip inteiro (inclusive o cold start da função na Vercel).
+        await Promise.all([fetchUsers(), fetchMe()]);
       } finally {
         setLoading(false);
       }
