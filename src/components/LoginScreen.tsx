@@ -5,43 +5,43 @@ import './LoginScreen.css';
 
 const REMEMBER_KEY = 'conciliacaopix.rememberedUser';
 
-/** Marca da Água Cristal Sul: serra + assinatura com filete duplo. */
+/** Marca da Água Cristal Sul: serra + assinatura com filete. */
 const AguaCristalLogo: React.FC = () => (
-  <svg className="login-logo-agua" viewBox="0 0 460 168" role="img" aria-label="Água Cristal Sul">
+  <svg className="login-logo-agua" viewBox="0 0 600 268" role="img" aria-label="Água Cristal Sul">
     <defs>
-      <linearGradient id="acs-mountain" x1="0" y1="0" x2="0.35" y2="1">
+      <linearGradient id="acs-mountain" x1="0" y1="0" x2="0.25" y2="1">
         <stop offset="0%" stopColor="#123a78" />
-        <stop offset="100%" stopColor="#08224e" />
+        <stop offset="100%" stopColor="#0a2a5e" />
       </linearGradient>
     </defs>
 
     {/* Serra */}
-    <g>
-      <path d="M30 96 L96 32 L134 60 L168 26 L214 66 L246 40 L292 84 L318 62 L366 96 Z" fill="url(#acs-mountain)" />
-      <path d="M96 32 L134 60 L116 70 L104 58 L88 74 Z" fill="#ffffff" opacity="0.92" />
-      <path d="M168 26 L214 66 L188 76 L176 62 L160 78 Z" fill="#ffffff" opacity="0.92" />
-      <path d="M246 40 L292 84 L264 92 L252 76 L236 92 Z" fill="#ffffff" opacity="0.9" />
-      <path d="M104 58 L120 74 L112 96 L92 96 Z" fill="#ffffff" opacity="0.28" />
-      <path d="M176 62 L196 84 L184 96 L164 96 Z" fill="#ffffff" opacity="0.25" />
-      <path d="M252 76 L272 96 L246 96 Z" fill="#ffffff" opacity="0.22" />
-      <path d="M30 96 L366 96" stroke="#08224e" strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M118 96 L128 88 L138 96" fill="#08224e" />
-      <path d="M196 96 L208 86 L220 96" fill="#08224e" />
-      <path d="M286 96 L296 89 L306 96" fill="#08224e" />
-    </g>
+    <path
+      d="M14 200 L86 136 L118 158 L158 108 L196 142 L232 100 L288 62 L330 104 L362 88 L396 128 L440 94 L484 146 L520 128 L586 200 Z"
+      fill="url(#acs-mountain)"
+    />
+    <path d="M288 62 L262 118 L282 104 L296 128 L312 100 L326 116 Z" fill="#ffffff" />
+    <path d="M158 108 L138 148 L156 134 L168 154 L180 126 Z" fill="#ffffff" />
+    <path d="M440 94 L420 138 L438 124 L450 146 L462 118 Z" fill="#ffffff" />
+    <path d="M362 88 L346 124 L360 114 L370 132 L382 108 Z" fill="#ffffff" />
+    <path d="M232 100 L218 132 L230 122 L240 138 L250 116 Z" fill="#ffffff" opacity="0.92" />
+    <path d="M86 136 L70 168 L84 156 L94 172 L104 150 Z" fill="#ffffff" opacity="0.9" />
+    <path d="M520 128 L506 160 L518 150 L528 166 L538 146 Z" fill="#ffffff" opacity="0.9" />
+    <path d="M14 200 L586 200" stroke="#0a2a5e" strokeWidth="4" strokeLinecap="round" />
 
     {/* Assinatura */}
     <text
-      x="230"
-      y="142"
+      x="300"
+      y="252"
       textAnchor="middle"
       fill="#0a2a5e"
-      style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontSize: 37, fontWeight: 700, letterSpacing: 1.4 }}
+      textLength="552"
+      lengthAdjust="spacingAndGlyphs"
+      style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontSize: 62, fontWeight: 700 }}
     >
       ÁGUA CRISTAL SUL
     </text>
-    <rect x="86" y="151" width="288" height="2.6" fill="#0a2a5e" />
-    <rect x="86" y="157.5" width="288" height="1.4" fill="#0a2a5e" opacity="0.85" />
+    <rect x="24" y="262" width="552" height="5" fill="#0a2a5e" />
   </svg>
 );
 

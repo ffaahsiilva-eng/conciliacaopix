@@ -1,0 +1,8 @@
+backup-conciliapix-completo.json
+supabase_restore.sql
+data/backups
+data/_backups
+scratch
+scripts
+projeto-completo.zip
+*.log

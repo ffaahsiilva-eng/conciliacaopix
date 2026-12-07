@@ -4,11 +4,6 @@
       "includeFiles": "{node_modules/sql.js/dist/sql-wasm.wasm,data/conciliapix.sqlite}",
       "memory": 1024,
       "maxDuration": 30
-    },
-    "api/**/*": {
-      "includeFiles": "{node_modules/sql.js/dist/sql-wasm.wasm,data/conciliapix.sqlite}",
-      "memory": 1024,
-      "maxDuration": 30
     }
   },
   "rewrites": [
