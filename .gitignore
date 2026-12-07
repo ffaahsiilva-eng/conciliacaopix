@@ -33,3 +33,4 @@ backup-conciliapix-completo.json
 supabase_restore.sql
 *.sqlite.bak
 
+.vercel
