@@ -178,7 +178,7 @@ body {
   align-items: center;
   gap: 10px;
   padding: 2px 4px 0;
-  margin-bottom: 22px;
+  margin-bottom: 14px;
   flex-shrink: 0;
 }
 
@@ -214,10 +214,10 @@ body {
 .fluent-unit-selector {
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  padding: 10px 12px;
+  padding: 7px 10px;
   border-radius: var(--radius-md);
-  margin-bottom: 20px;
-  font-size: 12px;
+  margin-bottom: 12px;
+  font-size: 11px;
   font-weight: 600;
   color: #e8f0ff;
   flex-shrink: 0;
@@ -226,12 +226,12 @@ body {
 
 .fluent-unit-selector span {
   display: block;
-  font-size: 9.5px;
+  font-size: 8.5px;
   color: #8fa8cc;
   font-weight: 700;
-  letter-spacing: 0.9px;
+  letter-spacing: 0.8px;
   text-transform: uppercase;
-  margin-top: 2px;
+  margin-top: 0;
 }
 
 .fluent-nav-menu {
@@ -292,9 +292,9 @@ body {
 .fluent-sidebar-actions {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-top: 16px;
-  padding-top: 16px;
+  gap: 7px;
+  margin-top: 10px;
+  padding-top: 10px;
   border-top: 1px solid rgba(255, 255, 255, 0.10);
   flex-shrink: 0;
 }

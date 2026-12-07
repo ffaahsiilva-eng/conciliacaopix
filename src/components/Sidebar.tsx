@@ -98,12 +98,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
           style={{ cursor: canSwitchCompany ? 'pointer' : 'default', textAlign: 'left', width: '100%' }}
         >
           <span style={{ marginTop: 0 }}>Unidade ativa</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px' }}>
-            <Building2 style={{ width: 17, height: 17, color: '#8fb4f5', flexShrink: 0 }} />
-            <span style={{ flex: 1, color: '#ffffff', fontWeight: 700, fontSize: '13px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '3px' }}>
+            <Building2 style={{ width: 15, height: 15, color: '#8fb4f5', flexShrink: 0 }} />
+            <span style={{ flex: 1, color: '#ffffff', fontWeight: 700, fontSize: '11.5px', lineHeight: 1.25, whiteSpace: 'normal', wordBreak: 'break-word' }}>
               {currentCompany.name}
             </span>
-            {canSwitchCompany && <ChevronDown style={{ width: 15, height: 15, color: '#9fb6d8', flexShrink: 0 }} />}
+            {canSwitchCompany && <ChevronDown style={{ width: 13, height: 13, color: '#9fb6d8', flexShrink: 0 }} />}
           </div>
         </button>
 
@@ -139,18 +139,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
             type="button"
             onClick={onOpenStartSession}
             className="dash-action is-primary"
-            style={{ width: '100%', height: 46, fontSize: 13.5 }}
+            style={{ width: '100%', height: 36, fontSize: 12.5 }}
           >
-            <PlusCircle style={{ width: 18, height: 18 }} />
+            <PlusCircle style={{ width: 16, height: 16 }} />
             Nova Conciliação
           </button>
           <button
             type="button"
             onClick={onOpenUpload}
             className="dash-action"
-            style={{ width: '100%', height: 46, fontSize: 13.5, color: '#1a56e8', borderColor: '#c7d8fb' }}
+            style={{ width: '100%', height: 36, fontSize: 12.5, color: '#1a56e8', borderColor: '#c7d8fb' }}
           >
-            <Upload style={{ width: 18, height: 18 }} />
+            <Upload style={{ width: 16, height: 16 }} />
             Importar Extrato
           </button>
         </div>
